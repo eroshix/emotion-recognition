@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project data and model weights (too large for GitHub)
+data/
+checkpoints/
+*.mp4
+*.wav
+*.zip
+*.pt
+*.pth
