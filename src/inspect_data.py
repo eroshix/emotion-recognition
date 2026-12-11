@@ -6,15 +6,19 @@ Prints a summary of:
   2. Videos (.mp4): resolution, frames per second, duration.
   3. Audio (.wav): sample rate, channels, duration.
   4. Audio vs. video duration of the same performance.
-  5. Are the frames of 01 (audio-visual) and 02 (video-only) identical? (random sample)
+  5. Exceptions: the stereo .wav files, and the performances whose audio/video durations or
+     01/02 frame counts do not match (listed by name, frames counted by actually decoding the video).
+  6. Are the frames of 01 (audio-visual) and 02 (video-only) identical? (random sample)
 
 Usage (from the repository root, with .venv active):
     python src/inspect_data.py
+    python src/inspect_data.py --skip-frame-compare   # skips section 6 (the slow part)
 
 RAVDESS file name format (7 two-digit fields), e.g. 01-01-06-01-02-01-12.mp4:
   modality - vocal channel - emotion - intensity - statement - repetition - actor
 """
 
+import argparse
 import random
 import statistics
 from collections import Counter, defaultdict
@@ -35,6 +39,7 @@ EMOTIONS = {"01": "neutral", "02": "calm", "03": "happy", "04": "sad",
 
 N_PAIRS_TO_COMPARE = 20  # how many 01/02 video pairs to compare frame by frame
 SEED = 0
+DURATION_TOLERANCE = 0.05  # seconds; a bit more than one video frame (1 / 29.97 s = 0.033 s)
 
 
 def parse_name(path):
@@ -170,6 +175,50 @@ def compare_durations(performances, video_stats, audio_stats):
     print(f"01 frames minus 02 frames: {dict(Counter(diff_vv))}")
 
 
+def count_decoded_frames(path):
+    """Count frames by decoding the whole video (the header value can be inaccurate)."""
+    cap = cv2.VideoCapture(str(path))
+    n = 0
+    while cap.grab():
+        n += 1
+    cap.release()
+    return n
+
+
+def list_exceptions(performances, video_stats, audio_stats):
+    section("5. EXCEPTIONS (listed by name)")
+
+    print("Stereo .wav files:")
+    stereo = sorted(p["03"]["path"] for p in performances.values()
+                    if audio_stats[p["03"]["path"]]["channels"] != 1)
+    for path in stereo:
+        data, _ = sf.read(str(path), dtype="int16")
+        same = bool(np.array_equal(data[:, 0], data[:, 1]))
+        max_diff = int(np.abs(data[:, 0].astype(np.int32) - data[:, 1].astype(np.int32)).max())
+        print(f"  {path.parent.name}/{path.name}: channels identical: {same}, max sample difference: {max_diff}")
+    if not stereo:
+        print("  none")
+
+    print(f"\nPerformances where wav and 01 video durations differ by more than {DURATION_TOLERANCE} s,")
+    print("or where 01 and 02 have a different number of frames:")
+    odd = []
+    for key, p in sorted(performances.items()):
+        wav_dur = audio_stats[p["03"]["path"]]["duration"]
+        av, vo = video_stats[p["01"]["path"]], video_stats[p["02"]["path"]]
+        if abs(wav_dur - av["duration"]) > DURATION_TOLERANCE or av["frames"] != vo["frames"]:
+            odd.append((key, p, wav_dur, av, vo))
+    for key, p, wav_dur, av, vo in odd:
+        dec_av = count_decoded_frames(p["01"]["path"])
+        dec_vo = count_decoded_frames(p["02"]["path"])
+        print(f"  {key}  (actor {p['01']['actor']}, {EMOTIONS[p['01']['emotion']]}, "
+              f"wav channels {audio_stats[p['03']['path']]['channels']})")
+        print(f"      wav {wav_dur:.3f} s | 01: {av['duration']:.3f} s, frames header {av['frames']}, decoded {dec_av}"
+              f" | 02: {vo['duration']:.3f} s, frames header {vo['frames']}, decoded {dec_vo}")
+    if not odd:
+        print("  none")
+    print(f"\nTotal: {len(stereo)} stereo wav files, {len(odd)} performances with mismatches.")
+
+
 def read_all_frames(path):
     cap = cv2.VideoCapture(str(path))
     frames = []
@@ -183,7 +232,7 @@ def read_all_frames(path):
 
 
 def compare_av_and_video_only(performances):
-    section(f"5. ARE 01 AND 02 FRAMES IDENTICAL? ({N_PAIRS_TO_COMPARE} random pairs)")
+    section(f"6. ARE 01 AND 02 FRAMES IDENTICAL? ({N_PAIRS_TO_COMPARE} random pairs)")
     keys = sorted(performances)
     random.Random(SEED).shuffle(keys)
     results = []
@@ -203,6 +252,11 @@ def compare_av_and_video_only(performances):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Inspect the RAVDESS speech files (read-only).")
+    parser.add_argument("--skip-frame-compare", action="store_true",
+                        help="skip the slow 01 vs 02 frame comparison (section 6)")
+    args = parser.parse_args()
+
     print(f"Data folder: {RAW_DIR}")
     performances = check_file_names()
     if not performances:
@@ -211,7 +265,9 @@ def main():
     video_stats = check_videos(performances)
     audio_stats = check_audio(performances)
     compare_durations(performances, video_stats, audio_stats)
-    compare_av_and_video_only(performances)
+    list_exceptions(performances, video_stats, audio_stats)
+    if not args.skip_frame_compare:
+        compare_av_and_video_only(performances)
     print("\nDone.")
 
 
