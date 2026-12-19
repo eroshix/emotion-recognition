@@ -1,0 +1,9 @@
+{
+  "method": "late_fusion_prob_average",
+  "video_exp": "pretrained_r2plus1d18_112_aug",
+  "audio_exp": "audio_resnet18_pretrained",
+  "alpha_video": 0.5,
+  "alpha_audio": 0.5,
+  "fold": "actor_fold1",
+  "git_commit": "885738a"
+}
