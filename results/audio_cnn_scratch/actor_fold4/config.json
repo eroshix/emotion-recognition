@@ -1,0 +1,20 @@
+{
+  "model": "audio_models:audio_cnn",
+  "exp": "audio_cnn_scratch",
+  "folds": "actor",
+  "channels": 1,
+  "augment": true,
+  "epochs": 60,
+  "lr": 0.0005,
+  "weight_decay": 0.01,
+  "batch_size": 32,
+  "patience": 15,
+  "seed": 0,
+  "num_workers": 2,
+  "preload": true,
+  "data_root": null,
+  "fold": "actor_fold4",
+  "git_commit": "88980b2",
+  "trainable_params": 390376,
+  "device": "NVIDIA GeForce RTX 5070 Laptop GPU"
+}
