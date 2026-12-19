@@ -1,0 +1,30 @@
+{
+  "model": "models_pretrained:r2plus1d18_partial",
+  "exp": "pretrained_r2plus1d18_112_aug",
+  "folds": "actor_fold2,actor_fold3,actor_fold4",
+  "size": 112,
+  "augment": true,
+  "mean": [
+    0.43216,
+    0.394666,
+    0.37645
+  ],
+  "std": [
+    0.22803,
+    0.22145,
+    0.216989
+  ],
+  "epochs": 30,
+  "lr": 0.0001,
+  "weight_decay": 0.01,
+  "batch_size": 8,
+  "patience": 8,
+  "seed": 0,
+  "num_workers": 2,
+  "preload": true,
+  "data_root": "/kaggle/input/datasets/erenkizmaz/ravdess-speech-frames-audio",
+  "fold": "actor_fold4",
+  "git_commit": "755e3be",
+  "trainable_params": 23499628,
+  "device": "Tesla T4"
+}
