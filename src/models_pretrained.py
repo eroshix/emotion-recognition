@@ -136,6 +136,35 @@ def count_parameters(model: nn.Module) -> tuple[int, int]:
     trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
     return total, trainable
 
+# Functions for train.py CLI interface
+def resnet18_mean(num_classes: int = 8) -> nn.Module:
+    return PretrainedResNetVideo(
+        num_classes=num_classes, pretrained=True, temporal="mean", freeze_mode="partial"
+    )
+
+
+def resnet18_mean_full(num_classes: int = 8) -> nn.Module:
+    return PretrainedResNetVideo(
+        num_classes=num_classes, pretrained=True, temporal="mean", freeze_mode="none"
+    )
+
+
+def resnet18_gru(num_classes: int = 8) -> nn.Module:
+    return PretrainedResNetVideo(
+        num_classes=num_classes, pretrained=True, temporal="gru", freeze_mode="partial"
+    )
+
+
+def r2plus1d18_partial(num_classes: int = 8) -> nn.Module:
+    return PretrainedR2Plus1D(
+        num_classes=num_classes, pretrained=True, freeze_mode="partial"
+    )
+
+
+def r2plus1d18_full(num_classes: int = 8) -> nn.Module:
+    return PretrainedR2Plus1D(
+        num_classes=num_classes, pretrained=True, freeze_mode="none"
+    )
 
 if __name__ == "__main__":
     print("ResNet18 norm:", get_norm_stats("resnet18"))
