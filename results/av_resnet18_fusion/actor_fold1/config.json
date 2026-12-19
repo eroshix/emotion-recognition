@@ -1,0 +1,20 @@
+{
+  "model": "fusion_models:av_resnet18_fusion",
+  "exp": "av_resnet18_fusion",
+  "folds": "actor",
+  "frame_size": 112,
+  "audio_channels": 3,
+  "augment": true,
+  "epochs": 30,
+  "lr": 0.0001,
+  "weight_decay": 0.01,
+  "batch_size": 8,
+  "patience": 8,
+  "seed": 0,
+  "num_workers": 2,
+  "data_root": null,
+  "fold": "actor_fold1",
+  "git_commit": "9e40ab3",
+  "trainable_params": 22617480,
+  "device": "NVIDIA GeForce RTX 5070 Laptop GPU"
+}
