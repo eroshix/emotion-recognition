@@ -1,0 +1,18 @@
+comparison,model_a,model_b,acc_a,acc_b,diff_b_minus_a,both_right,a_only,b_only,both_wrong,chi2_stat,p_value,significant_005
+Split: Early Fusion (actor vs random),scratch_early_fusion (actor),scratch_early_fusion (random),0.3556,0.716,0.3604,434,78,597,331,397.517,1.9118271884880564e-88,True
+Split: Early Fusion Aug (actor vs random),scratch_early_fusion_aug (actor),scratch_early_fusion_aug (random),0.434,0.5583,0.1243,477,148,327,488,66.7032,3.156290674420497e-16,True
+Split: R(2+1)D-18 (actor vs random),pretrained_r2plus1d18_112_aug (actor),pretrained_r2plus1d18_112_aug (random),0.6208,0.9243,0.3035,858,36,473,73,373.4695,3.286815493618038e-83,True
+Scratch Aug (actor): Early Fusion,scratch_early_fusion (actor),scratch_early_fusion_aug (actor),0.3556,0.434,0.0785,346,166,279,649,28.1888,1.1004152104201896e-07,True
+Scratch Aug (random): Early Fusion,scratch_early_fusion (random),scratch_early_fusion_aug (random),0.716,0.5583,-0.1576,719,312,85,324,128.6549,8.069661012741678e-30,True
+Scratch vs Pretrained: EarlyFusion vs ResNet18,scratch_early_fusion_aug (actor),pretrained_resnet18_mean_224_aug (actor),0.434,0.5736,0.1396,425,200,401,414,66.5557,3.401380994171329e-16,True
+Scratch vs Pretrained: EarlyFusion vs R(2+1)D,scratch_early_fusion_aug (actor),pretrained_r2plus1d18_112_aug (actor),0.434,0.6208,0.1868,461,164,433,382,120.3082,5.415758917604513e-28,True
+Video Aug: ResNet18 224 (no-aug vs aug),pretrained_resnet18_mean_224 (actor),pretrained_resnet18_mean_224_aug (actor),0.5319,0.5736,0.0417,652,114,174,500,12.0868,0.0005077990190448118,True
+Video Res: ResNet18 (112 vs 224),pretrained_resnet18_mean_112_aug (actor),pretrained_resnet18_mean_224_aug (actor),0.4597,0.5736,0.1139,543,119,283,495,66.092,4.303502976537865e-16,True
+Video Backbone: ResNet18-224 vs R(2+1)D-112,pretrained_resnet18_mean_224_aug (actor),pretrained_r2plus1d18_112_aug (actor),0.5736,0.6208,0.0472,625,201,269,345,9.5511,0.001998335672286946,True
+Audio: Scratch CNN vs Pretrained ResNet18,audio_cnn_scratch (actor),audio_resnet18_pretrained (actor),0.5271,0.6146,0.0875,593,166,292,389,34.1157,5.193003217213074e-09,True
+Modality: Best Video vs Best Audio,pretrained_r2plus1d18_112_aug (actor),audio_resnet18_pretrained (actor),0.6208,0.6146,-0.0062,568,326,317,229,0.0995,0.7523902478064852,False
+Fusion: Best Video vs AV Late Fusion,pretrained_r2plus1d18_112_aug (actor),av_late_fusion_r2plus1d_audio (actor),0.6208,0.7125,0.0917,782,112,244,302,48.2051,3.838971699774482e-12,True
+Fusion: Best Audio vs AV Late Fusion,audio_resnet18_pretrained (actor),av_late_fusion_r2plus1d_audio (actor),0.6146,0.7125,0.0979,811,74,215,340,67.8201,1.7911703472008166e-16,True
+Fusion: Best Video vs AV Feature Fusion,pretrained_r2plus1d18_112_aug (actor),av_resnet18_fusion (actor),0.6208,0.7417,0.1208,722,172,346,200,57.778,2.9343442503721524e-14,True
+Fusion: Best Audio vs AV Feature Fusion,audio_resnet18_pretrained (actor),av_resnet18_fusion (actor),0.6146,0.7417,0.1271,746,139,322,233,71.8525,2.3190017252264492e-17,True
+Fusion: AV Late vs AV Feature Fusion,av_late_fusion_r2plus1d_audio (actor),av_resnet18_fusion (actor),0.7125,0.7417,0.0292,864,162,204,210,4.5929,0.032104721754973455,True
