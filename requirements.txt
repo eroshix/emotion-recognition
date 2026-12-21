@@ -1,0 +1,10 @@
+# Install PyTorch first with the command that matches your GPU (see README), e.g.
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu132
+torch>=2.15
+torchvision>=0.29
+numpy>=2.0
+pandas>=3.0
+opencv-python>=5.0
+soundfile>=0.14
+librosa>=0.10
+scipy>=1.11
