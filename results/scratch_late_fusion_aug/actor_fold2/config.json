@@ -1,0 +1,22 @@
+{
+  "model": "models_scratch:late_fusion",
+  "exp": "scratch_late_fusion_aug",
+  "folds": "actor",
+  "size": 112,
+  "augment": true,
+  "mean": null,
+  "std": null,
+  "epochs": 30,
+  "lr": 0.001,
+  "weight_decay": 0.01,
+  "batch_size": 8,
+  "patience": 8,
+  "seed": 0,
+  "num_workers": 4,
+  "preload": false,
+  "data_root": null,
+  "fold": "actor_fold2",
+  "git_commit": "32a39f1",
+  "trainable_params": 1098056,
+  "device": "NVIDIA GeForce GTX 1660 Ti with Max-Q Design"
+}
