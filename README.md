@@ -124,6 +124,5 @@ The RAVDESS dataset is not included. It is available at https://zenodo.org/recor
 CC BY-NC-SA 4.0 license. Please cite: S. R. Livingstone and F. A. Russo, The Ryerson Audio-Visual Database of
 Emotional Speech and Song (RAVDESS), PLoS ONE 13(5): e0196391, 2018.
 
-The code was written by the team with PyTorch and torchvision, with help from AI assistants (Claude and ChatGPT)
-for writing and debugging code. No external code base was used. Pretrained weights come from torchvision
-(ResNet-18 on ImageNet, R(2+1)D-18 on Kinetics-400).
+The code uses PyTorch and torchvision. Pretrained weights come from torchvision (ResNet-18 on ImageNet,
+R(2+1)D-18 on Kinetics-400).
