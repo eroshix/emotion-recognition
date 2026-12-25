@@ -1,25 +1,4 @@
-"""Shared PyTorch dataset for the RAVDESS frame clips (used by every video experiment).
-
-Each item is one performance:
-    frames : float tensor (16, 3, H, W), normalized   (T, C, H, W; models that need (C, T, H, W) permute it)
-    label  : int, 0..7  (emotion code 1..8 minus 1, see EMOTIONS)
-    pid    : str, performance_id (needed to save per-clip test predictions)
-
-Where the data is ("data root" = the folder that contains frames_full_224/, audio_speech/, index.csv):
-    - default: <repo>/data/processed
-    - or set the environment variable RAVDESS_DATA_ROOT, or pass data_root=... (e.g. the Kaggle dataset folder)
-File paths are built from performance_id and actor, so the same code works locally and on Kaggle.
-
-Normalization (agreed 2026-12-18): mean / std per color channel are computed from the TRAINING clips of each
-fold only, and the same values are used for that fold's val and test clips. They are stored in
-splits/norm_stats.json so everyone uses identical numbers. Pretrained models can pass their own mean / std.
-
-Augmentation (agreed 2026-12-18): optional, OFF by default. When on: random horizontal flip and a mild random
-crop, applied identically to all 16 frames of a clip.
-
-Usage (from the repository root, with .venv active):
-    python src/dataset.py        # computes splits/norm_stats.json (if missing) and runs a quick self-check
-"""
+"""Video frame dataset and per-fold normalization statistics."""
 
 import argparse
 import json
@@ -88,14 +67,6 @@ def load_norm_stats(fold, path=NORM_STATS_PATH):
 class RavdessFrames(Dataset):
     def __init__(self, fold, role, data_root=None, splits_path=DEFAULT_SPLITS, size=224,
                  mean=None, std=None, augment=False, preload=False):
-        """
-        fold      : column of splits.csv, e.g. "actor_fold1" or "random_fold3"
-        role      : "train", "val" or "test"
-        size      : output frame size (224 = as cached; e.g. 112 for R(2+1)D or the resolution ablation)
-        mean, std : 3 values each; default = this fold's training statistics from splits/norm_stats.json
-        augment   : random flip + mild crop (use only for training)
-        preload   : keep all clips of this split in memory (faster epochs, ~2.4 MB per clip)
-        """
         self.data_root = Path(data_root) if data_root else default_data_root()
         self.rows = load_split(fold, role, splits_path)
         self.size = size

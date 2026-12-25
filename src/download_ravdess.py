@@ -1,22 +1,4 @@
-"""Download the RAVDESS speech files from Zenodo into data/raw/.
-
-What it downloads (speech part only, no song files):
-  - Audio_Speech_Actors_01-24.zip        -> data/raw/audio_speech/  (audio-only .wav, modality 03)
-  - Video_Speech_Actor_01..24.zip        -> data/raw/video_speech/  (.mp4, modality 01 = audio-visual, 02 = video-only)
-
-How it works:
-  - Gets the file list and MD5 checksums from the Zenodo API.
-  - Handles one zip at a time: download -> verify MD5 -> extract -> delete the zip.
-    So at most one zip is on disk at any moment (saves disk space).
-  - Remembers finished zips (data/raw/.done/). If the script stops, run it again and it
-    continues with the zips that are not finished yet.
-
-Usage (from the repository root):
-    python src/download_ravdess.py
-
-Dataset: Livingstone & Russo (2018), https://zenodo.org/records/1188976 (CC BY-NC-SA 4.0).
-Only the Python standard library is used.
-"""
+"""Download the RAVDESS speech files from Zenodo (https://zenodo.org/records/1188976)."""
 
 import hashlib
 import json
@@ -35,7 +17,7 @@ RAW_DIR = REPO_ROOT / "data" / "raw"
 DONE_DIR = RAW_DIR / ".done"
 TMP_DIR = RAW_DIR / "_tmp"
 
-CHUNK_SIZE = 1024 * 1024  # 1 MB
+CHUNK_SIZE = 1024 * 1024
 MAX_TRIES = 3
 
 
@@ -121,7 +103,7 @@ def main():
         for attempt in range(1, MAX_TRIES + 1):
             try:
                 md5 = download(f["url"], zip_path, size)
-            except Exception as error:  # network problems
+            except Exception as error:
                 print(f"    Download failed (try {attempt}/{MAX_TRIES}): {error}")
                 time.sleep(5)
                 continue

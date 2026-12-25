@@ -1,31 +1,4 @@
-"""Shared training and evaluation loop (used by every track).
-
-What it does for one fold:
-  1. trains the model on the fold's training clips,
-  2. after every epoch measures it on the validation actors and keeps the best epoch
-     (highest validation accuracy; ties -> lower validation loss), stops early if there is no improvement,
-  3. evaluates the best epoch on the test clips and saves:
-       results/<exp>/<fold>/predictions.csv  one row per test clip: performance_id, true, pred, p_<emotion> x 8
-       results/<exp>/<fold>/metrics.json     accuracy, macro-F1, per-class F1, confusion matrix, best epoch, timing
-       results/<exp>/<fold>/history.csv      per epoch: train/val loss and accuracy, learning rate, seconds
-       results/<exp>/<fold>/config.json      every setting of the run (+ git commit), for reproducibility
-     and the best weights in checkpoints/<exp>/<fold>.pt (not committed: too large).
-
-Fixed choices (agreed 2026-12-18): AdamW, cross-entropy (no class weights), cosine learning-rate decay,
-mixed precision on GPU, fixed seed. Learning rate, epochs, batch size etc. are given per experiment.
-
-Models are given as "module:function", e.g. --model models_scratch:early_fusion. The function is called as
-function(num_classes=8) and must return a torch.nn.Module that maps a batch (B, 16, 3, H, W) to logits (B, 8).
-Each track keeps its models in its own file, so nobody edits a shared model file.
-
-Command line (frame models; from the repository root, with .venv active):
-    python src/train.py --model models_scratch:early_fusion --exp scratch_early_fusion --folds actor --size 112
-    --folds accepts: actor (= actor_fold1..4), random (= random_fold1..4), or names like actor_fold1,actor_fold2
-
-Other data (e.g. audio, audio-visual): import train_and_evaluate() and pass your own datasets. Each dataset item
-must be (input, label 0..7, performance_id). The input may be a tensor or a tuple/list of tensors (e.g. (frames, spec));
-tuples are moved to the device element by element and passed to the model as ONE argument: model((frames, spec)).
-"""
+"""Training and evaluation loop shared by all experiments."""
 
 import argparse
 import importlib

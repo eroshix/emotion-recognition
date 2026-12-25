@@ -1,11 +1,4 @@
-"""Generate all final report tables (summary, McNemar) and 300-DPI figures.
-
-Reads all completed experiments from results/<exp>/<scheme>_fold1..4/predictions.csv
-and writes outputs to results/analysis/.
-
-Usage (from the repository root, with .venv active):
-    python src/generate_report_artifacts.py
-"""
+"""Create the summary table, the McNemar table and the figures of the report."""
 
 from pathlib import Path
 
@@ -21,7 +14,6 @@ RESULTS_DIR = REPO_ROOT / "results"
 OUT_DIR = RESULTS_DIR / "analysis"
 FIG_DIR = OUT_DIR / "figures"
 
-# Pretty display names for figures
 DISPLAY_NAMES = {
     "scratch_late_fusion_aug": "Late Fusion (Scratch, Aug)",
     "scratch_c3d_aug": "3D CNN (Scratch, Aug)",
@@ -41,23 +33,17 @@ DISPLAY_NAMES = {
 
 # Pairs for McNemar's test: (label, exp_a, scheme_a, exp_b, scheme_b)
 MCNEMAR_PAIRS = [
-    # 1. Actor-independent vs. Random clip split
     ("Split: Early Fusion (actor vs random)", "scratch_early_fusion", "actor", "scratch_early_fusion", "random"),
     ("Split: Early Fusion Aug (actor vs random)", "scratch_early_fusion_aug", "actor", "scratch_early_fusion_aug", "random"),
     ("Split: R(2+1)D-18 (actor vs random)", "pretrained_r2plus1d18_112_aug", "actor", "pretrained_r2plus1d18_112_aug", "random"),
-    # 2. Scratch augmentation effect
     ("Scratch Aug (actor): Early Fusion", "scratch_early_fusion", "actor", "scratch_early_fusion_aug", "actor"),
     ("Scratch Aug (random): Early Fusion", "scratch_early_fusion", "random", "scratch_early_fusion_aug", "random"),
-    # 3. Scratch vs. Pretrained Video
     ("Scratch vs Pretrained: EarlyFusion vs ResNet18", "scratch_early_fusion_aug", "actor", "pretrained_resnet18_mean_224_aug", "actor"),
     ("Scratch vs Pretrained: EarlyFusion vs R(2+1)D", "scratch_early_fusion_aug", "actor", "pretrained_r2plus1d18_112_aug", "actor"),
-    # 4. Pretrained Video Ablations
     ("Video Aug: ResNet18 224 (no-aug vs aug)", "pretrained_resnet18_mean_224", "actor", "pretrained_resnet18_mean_224_aug", "actor"),
     ("Video Res: ResNet18 (112 vs 224)", "pretrained_resnet18_mean_112_aug", "actor", "pretrained_resnet18_mean_224_aug", "actor"),
     ("Video Backbone: ResNet18-224 vs R(2+1)D-112", "pretrained_resnet18_mean_224_aug", "actor", "pretrained_r2plus1d18_112_aug", "actor"),
-    # 5. Audio Scratch vs. Pretrained
     ("Audio: Scratch CNN vs Pretrained ResNet18", "audio_cnn_scratch", "actor", "audio_resnet18_pretrained", "actor"),
-    # 6. Modalities & Audio-Visual Fusion
     ("Modality: Best Video vs Best Audio", "pretrained_r2plus1d18_112_aug", "actor", "audio_resnet18_pretrained", "actor"),
     ("Fusion: Best Video vs AV Late Fusion", "pretrained_r2plus1d18_112_aug", "actor", "av_late_fusion_r2plus1d_audio", "actor"),
     ("Fusion: Best Audio vs AV Late Fusion", "audio_resnet18_pretrained", "actor", "av_late_fusion_r2plus1d_audio", "actor"),

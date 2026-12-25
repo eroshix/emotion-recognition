@@ -1,24 +1,4 @@
-"""Extract 16 frames per video from the RAVDESS video-only (02) files and cache them on disk.
-
-Decisions (agreed 2026-12-11):
-  - Frames come ONLY from the 02 (video-only) files. The audio-visual setting uses these frames
-    together with the 03 (.wav) audio of the same performance.
-  - 16 frames per clip, evenly spaced over the whole clip.
-  - Center crop to a square (1280x720 -> middle 720x720), then resize to 224x224. No face cropping yet.
-  - Frames are stored as RGB uint8. Smaller sizes (e.g. 112x112) are made at load time.
-
-Output:
-  data/processed/frames_full_224/Actor_XX/<performance_id>.npy   array of shape (16, 224, 224, 3), uint8, RGB
-  data/processed/index.csv                                       one row per performance (labels + file paths)
-  data/processed/samples/                                        a few images per actor, for checking by eye
-
-<performance_id> is the file name without the modality field, e.g. 01-06-01-01-02-17
-(vocal channel - emotion - intensity - statement - repetition - actor). It links the 02 video and the 03 audio.
-
-Usage (from the repository root, with .venv active):
-    python src/extract_frames.py
-Already extracted clips are skipped, so the script can be stopped and started again.
-"""
+"""Extract 16 evenly spaced frames from every video-only file."""
 
 import argparse
 import csv

@@ -1,22 +1,4 @@
-"""Inspect the downloaded RAVDESS speech files (read-only, changes nothing).
-
-Prints a summary of:
-  1. File names: are they all valid, how many files per modality / emotion / actor,
-     does every performance have all three versions (01 AV, 02 video-only, 03 audio-only)?
-  2. Videos (.mp4): resolution, frames per second, duration.
-  3. Audio (.wav): sample rate, channels, duration.
-  4. Audio vs. video duration of the same performance.
-  5. Exceptions: the stereo .wav files, and the performances whose audio/video durations or
-     01/02 frame counts do not match (listed by name, frames counted by actually decoding the video).
-  6. Are the frames of 01 (audio-visual) and 02 (video-only) identical? (random sample)
-
-Usage (from the repository root, with .venv active):
-    python src/inspect_data.py
-    python src/inspect_data.py --skip-frame-compare   # skips section 6 (the slow part)
-
-RAVDESS file name format (7 two-digit fields), e.g. 01-01-06-01-02-01-12.mp4:
-  modality - vocal channel - emotion - intensity - statement - repetition - actor
-"""
+"""Check the downloaded files: names, counts, durations and audio/video mismatches."""
 
 import argparse
 import random

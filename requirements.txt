@@ -8,3 +8,4 @@ opencv-python>=5.0
 soundfile>=0.14
 librosa>=0.10
 scipy>=1.11
+matplotlib>=3.8

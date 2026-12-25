@@ -1,9 +1,4 @@
-"""Hat 2: Pretrained video modelleri (ResNet18-2D+Temporal ve R(2+1)D-18).
-
-Ortak sozlesme:
-- Girdi:  (B, 16, 3, H, W) float tensor
-- Cikti:  (B, 8) logit tensor
-"""
+"""Pretrained video models: ResNet-18 (mean or BiGRU over frames) and R(2+1)D-18."""
 
 import torch
 import torch.nn as nn
@@ -12,7 +7,7 @@ from torchvision.models.video import R2Plus1D_18_Weights, r2plus1d_18
 
 
 def get_norm_stats(model_name: str) -> dict:
-    """RavdessFrames(..., mean=..., std=..., size=...) icin hazir ayarlar."""
+    """Mean, std and default frame size to pass to RavdessFrames(..., mean=..., std=..., size=...)."""
     if model_name == "resnet18":
         t = ResNet18_Weights.DEFAULT.transforms()
         mean = list(getattr(t, "mean", (0.485, 0.456, 0.406)))
@@ -25,11 +20,11 @@ def get_norm_stats(model_name: str) -> dict:
         std = list(getattr(t, "std", (0.22803, 0.22145, 0.216989)))
         return {"mean": mean, "std": std, "default_size": 112}
 
-    raise ValueError(f"Desteklenmeyen model_name: {model_name}")
+    raise ValueError(f"Unsupported model_name: {model_name}")
 
 
 def _apply_freeze(backbone: nn.Module, freeze_mode: str) -> None:
-    """Omurga katmanlarinin dondurulma stratejisini uygular."""
+    """Freeze the backbone: 'none', 'partial' (only layer4 is trained) or 'all'."""
     if freeze_mode == "none":
         return
 
@@ -41,11 +36,11 @@ def _apply_freeze(backbone: nn.Module, freeze_mode: str) -> None:
                 param.requires_grad = True
         return
 
-    raise ValueError("freeze_mode 'none', 'partial' veya 'all' olmalidir.")
+    raise ValueError("freeze_mode must be 'none', 'partial' or 'all'.")
 
 
 class PretrainedResNetVideo(nn.Module):
-    """ImageNet-pretrained ResNet18 + zamansal birlestirme (mean pooling veya BiGRU)."""
+    """ImageNet-pretrained ResNet-18 applied to each frame, followed by mean pooling or a BiGRU over time."""
 
     def __init__(
         self,
@@ -59,7 +54,7 @@ class PretrainedResNetVideo(nn.Module):
         super().__init__()
         weights = ResNet18_Weights.DEFAULT if pretrained else None
         backbone = resnet18(weights=weights)
-        feat_dim = backbone.fc.in_features  # 512
+        feat_dim = backbone.fc.in_features
         backbone.fc = nn.Identity()
 
         _apply_freeze(backbone, freeze_mode)
@@ -79,7 +74,7 @@ class PretrainedResNetVideo(nn.Module):
             )
             head_in = gru_hidden * 2
         else:
-            raise ValueError("temporal 'mean' veya 'gru' olmalidir.")
+            raise ValueError("temporal must be 'mean' or 'gru'.")
 
         self.head = nn.Sequential(
             nn.Dropout(p=dropout),
@@ -101,7 +96,7 @@ class PretrainedResNetVideo(nn.Module):
 
 
 class PretrainedR2Plus1D(nn.Module):
-    """Kinetics-400-pretrained R(2+1)D-18 video modeli."""
+    """Kinetics-400-pretrained R(2+1)D-18 on the whole clip."""
 
     def __init__(
         self,
@@ -113,7 +108,7 @@ class PretrainedR2Plus1D(nn.Module):
         super().__init__()
         weights = R2Plus1D_18_Weights.DEFAULT if pretrained else None
         backbone = r2plus1d_18(weights=weights)
-        feat_dim = backbone.fc.in_features  # 512
+        feat_dim = backbone.fc.in_features
         backbone.fc = nn.Identity()
 
         _apply_freeze(backbone, freeze_mode)
@@ -131,12 +126,11 @@ class PretrainedR2Plus1D(nn.Module):
 
 
 def count_parameters(model: nn.Module) -> tuple[int, int]:
-    """(toplam_parametre, egitilebilir_parametre) dondurur."""
+    """Return (total, trainable) parameter counts."""
     total = sum(p.numel() for p in model.parameters())
     trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
     return total, trainable
 
-# Functions for train.py CLI interface
 def resnet18_mean(num_classes: int = 8) -> nn.Module:
     return PretrainedResNetVideo(
         num_classes=num_classes, pretrained=True, temporal="mean", freeze_mode="partial"
@@ -185,5 +179,5 @@ if __name__ == "__main__":
         with torch.no_grad():
             out = model(dummy)
         total, trainable = count_parameters(model)
-        assert out.shape == (2, 8), f"Beklenmeyen cikti sekli: {out.shape}"
+        assert out.shape == (2, 8), f"Unexpected output shape: {out.shape}"
         print(f"{name:24s} | out={tuple(out.shape)} | params={total:,} (trainable={trainable:,})")

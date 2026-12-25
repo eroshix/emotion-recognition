@@ -1,26 +1,4 @@
-"""Create the cross-validation splits used by every experiment and save them to splits/splits.csv.
-
-Two split schemes, 4 folds each (agreed 2026-12-18):
-
-1. Actor-independent ("actor_fold1".."actor_fold4"):
-   - 24 actors (12 male = odd numbers, 12 female = even numbers), shuffled per gender with a fixed seed.
-   - Each fold has 6 test actors (3 male + 3 female). Every actor is a test actor in exactly one fold.
-   - Validation actors of fold k: 2 male + 2 female taken from the test group of fold k+1.
-   - The remaining 14 actors are training actors.
-   -> per fold: 840 train / 240 val / 360 test clips.
-
-2. Random clip split ("random_fold1".."random_fold4"), for comparison:
-   - Same sizes as above (840 / 240 / 360) and the same share of each emotion.
-   - Clips are shuffled per emotion and cut into 4 equal parts; part k is the test set of fold k,
-     2/3 of part k+1 is the validation set, the rest is training. Every clip is tested exactly once.
-   - Actors are NOT kept apart here: the same actor appears in train and test (that is the point of the comparison).
-
-One row per performance (02 frames + 03 audio). Values in the fold columns: "train", "val" or "test".
-
-Usage (from the repository root, with .venv active):
-    python src/make_splits.py
-Reads data/processed/index.csv, writes splits/splits.csv (small file, committed to the repository).
-"""
+"""Create the actor-independent and random cross-validation folds."""
 
 from pathlib import Path
 

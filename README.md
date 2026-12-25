@@ -16,8 +16,8 @@ src/            all code (see the table below)
 splits/         cross-validation folds and per-fold normalization statistics (shared by all experiments)
 results/        one folder per experiment, one subfolder per fold:
                 predictions.csv (per-clip test predictions and class probabilities),
-                metrics.json, history.csv (per-epoch training curves), config.json (all settings)
-notebooks/      (empty)
+                metrics.json, history.csv (per-epoch training curves), config.json (all settings);
+                results/analysis/ holds the summary table, the McNemar tests and the report figures
 data/           not in the repository: raw and preprocessed data (created by the scripts below)
 checkpoints/    not in the repository: trained weights
 ```
@@ -38,6 +38,7 @@ checkpoints/    not in the repository: trained weights
 | `src/fusion_models.py`, `src/train_fusion.py` | Audio-visual feature fusion model and its training script |
 | `src/late_fusion.py` | Probability averaging of a video and an audio experiment |
 | `src/eval_analysis.py` | McNemar tests, 7-class (neutral + calm merged) analysis, confusion matrices |
+| `src/generate_report_artifacts.py` | Summary table of all models, all McNemar tests and the report figures in `results/analysis/` |
 
 ## Setup
 
@@ -111,6 +112,7 @@ python src/late_fusion.py --video-exp pretrained_r2plus1d18_112_aug --audio-exp 
 ```
 python src/eval_analysis.py --exp audio_cnn_scratch --scheme actor
 python src/eval_analysis.py --compare audio_cnn_scratch audio_resnet18_pretrained --scheme actor
+python src/generate_report_artifacts.py
 ```
 
 The exact settings of every run are stored in `results/<experiment>/<fold>/config.json`. Each fold of each experiment
@@ -122,5 +124,6 @@ The RAVDESS dataset is not included. It is available at https://zenodo.org/recor
 CC BY-NC-SA 4.0 license. Please cite: S. R. Livingstone and F. A. Russo, The Ryerson Audio-Visual Database of
 Emotional Speech and Song (RAVDESS), PLoS ONE 13(5): e0196391, 2018.
 
-All code in this repository was written by the team with PyTorch and torchvision. Pretrained weights come from
-torchvision (ResNet-18 on ImageNet, R(2+1)D-18 on Kinetics-400).
+The code was written by the team with PyTorch and torchvision, with help from AI assistants (Claude and ChatGPT)
+for writing and debugging code. No external code base was used. Pretrained weights come from torchvision
+(ResNet-18 on ImageNet, R(2+1)D-18 on Kinetics-400).

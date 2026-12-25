@@ -1,13 +1,4 @@
-"""Extract log-mel spectrograms from RAVDESS audio-only (03) files and compute per-fold norm stats.
-
-Output:
-  data/processed/mel_specs/Actor_XX/<performance_id>.npy   float32 array of shape (128, 251)
-  splits/audio_norm_stats.json                             per-fold train mean/std (committed to repo)
-
-Usage (from the repository root, with .venv active):
-    python src/extract_audio.py
-    python src/extract_audio.py --data-root /path/to/data
-"""
+"""Extract log-mel spectrograms from the audio-only files."""
 
 import argparse
 import json
@@ -24,7 +15,7 @@ AUDIO_NORM_STATS_PATH = REPO_ROOT / "splits" / "audio_norm_stats.json"
 
 TARGET_SR = 16000
 DURATION_SEC = 4.0
-TARGET_SAMPLES = int(TARGET_SR * DURATION_SEC)  # 64,000 samples
+TARGET_SAMPLES = int(TARGET_SR * DURATION_SEC)
 
 N_FFT = 1024
 HOP_LENGTH = 256

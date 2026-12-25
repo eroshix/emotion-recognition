@@ -1,18 +1,4 @@
-"""Video models trained from scratch (Track 1).
-
-Every function takes num_classes and returns a module that maps (B, T=16, C=3, H, W) -> logits (B, num_classes).
-All four follow the from-scratch baselines listed in the proposal (step 1). They are kept small (about 1M
-parameters each) because each fold has only 840 training clips.
-
-early_fusion : frames fused at the pixel level in the first layer (Karpathy et al., CVPR 2014 [3]).
-               The first convolution sees all 16 frames at once (16 x 3 = 48 input channels).
-late_fusion  : two single-frame towers with shared weights on the first and the last frame, merged in the
-               fully connected layer (Karpathy et al. [3]: towers on frames far apart, fused late).
-c3d_small    : 3D CNN with 3x3x3 convolutions over space and time (in the spirit of C3D, used for video
-               emotion recognition by Fan et al., ICMI 2016 [4]).
-cnn_lstm     : a small 2D CNN applied to every frame, followed by an LSTM over the 16 frame features
-               (CNN-RNN, also used by Fan et al. [4]).
-"""
+"""Video models trained from scratch."""
 
 import torch
 import torch.nn as nn
@@ -39,7 +25,6 @@ def frame_cnn(c_in=3):
 
 
 class EarlyFusion(nn.Module):
-    # kept exactly as in the first runs (same layers and parameter names) so results stay reproducible
     def __init__(self, num_classes=8, n_frames=16, dropout=0.5):
         super().__init__()
         self.features = nn.Sequential(

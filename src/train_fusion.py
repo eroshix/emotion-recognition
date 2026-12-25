@@ -1,8 +1,4 @@
-"""Train and evaluate an audio-visual fusion model using the shared train_and_evaluate loop.
-
-Usage (from the repository root, with .venv active):
-    python src/train_fusion.py --model fusion_models:av_resnet18_fusion --exp av_resnet18_fusion --folds actor --frame-size 112 --lr 1e-4 --batch-size 8 --epochs 30 --patience 8 --augment
-"""
+"""Train and evaluate the audio-visual fusion model."""
 
 import argparse
 from pathlib import Path

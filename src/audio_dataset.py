@@ -1,15 +1,4 @@
-"""Shared PyTorch datasets for RAVDESS audio-only and audio-visual experiments.
-
-Classes:
-  RavdessAudio       : returns (spec, label, pid) where spec is (C, 128, 251) float tensor
-  RavdessAudioVisual : returns ((frames, spec), label, pid) aligned by performance_id
-
-Works both locally (reads cached mel_specs/ if present) and on Kaggle (computes log-mel
-from audio_speech/ on the fly if mel_specs/ is not cached).
-
-Usage (from the repository root, with .venv active):
-    python src/audio_dataset.py
-"""
+"""Audio-only and audio-visual PyTorch datasets."""
 
 import argparse
 import json
@@ -58,14 +47,6 @@ class RavdessAudio(Dataset):
         augment=False,
         preload=False,
     ):
-        """
-        fold     : column of splits.csv, e.g. "actor_fold1" or "random_fold1"
-        role     : "train", "val", or "test"
-        channels : 1 for scratch 2D CNN; 3 to repeat across channels for ImageNet-pretrained models
-        mean/std : scalar normalization values; default = fold's training stats
-        augment  : SpecAugment (frequency + time masking), use only for training
-        preload  : keep all spectrograms of this split in RAM (~128 KB per clip)
-        """
         if channels not in (1, 3):
             raise ValueError(f"channels must be 1 or 3, got {channels}")
         self.data_root = Path(data_root) if data_root else default_data_root()
@@ -95,12 +76,10 @@ class RavdessAudio(Dataset):
         """Apply SpecAugment (1 frequency mask + 1 time mask) on (1, F, T) normalized tensor."""
         _, n_mels, n_frames = x.shape
         x = x.clone()
-        # Frequency mask (up to 16 mel bins)
         f = torch.randint(0, 17, (1,)).item()
         if f > 0:
             f0 = torch.randint(0, n_mels - f + 1, (1,)).item()
             x[:, f0:f0 + f, :] = 0.0
-        # Time mask (up to 25 frames, ~0.4s)
         t = torch.randint(0, 26, (1,)).item()
         if t > 0:
             t0 = torch.randint(0, n_frames - t + 1, (1,)).item()

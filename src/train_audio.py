@@ -1,9 +1,4 @@
-"""Train and evaluate an audio-only model using the shared train_and_evaluate loop.
-
-Usage (from the repository root, with .venv active):
-    python src/train_audio.py --model audio_models:audio_cnn --exp audio_cnn_scratch --folds actor --channels 1 --augment --preload
-    python src/train_audio.py --model audio_models:audio_resnet18 --exp audio_resnet18_pretrained --folds actor --channels 3 --lr 3e-4 --augment --preload
-"""
+"""Train and evaluate an audio model."""
 
 import argparse
 from pathlib import Path

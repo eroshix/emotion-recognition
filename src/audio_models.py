@@ -1,11 +1,4 @@
-"""Audio-only emotion recognition models for RAVDESS log-mel spectrograms.
-
-Models (matching train.py's `module:function` convention):
-  audio_cnn      : 4-block 2D CNN trained from scratch; input (B, 1, 128, 251) -> (B, 8)
-  audio_resnet18 : ImageNet-pretrained ResNet-18 (torchvision); input (B, 3, 128, 251) -> (B, 8)
-
-Both expose `extract_features(x)` and `feature_dim` for downstream audio-visual fusion.
-"""
+"""Audio models on log-mel spectrograms: a small CNN and a pretrained ResNet-18."""
 
 import torch
 import torch.nn as nn

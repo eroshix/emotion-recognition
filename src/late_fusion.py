@@ -1,12 +1,4 @@
-"""Late fusion (probability averaging) of a video-only and an audio-only experiment.
-
-Combines per-clip softmax probabilities from results/<video_exp>/<fold>/predictions.csv
-and results/<audio_exp>/<fold>/predictions.csv and saves the fused predictions and metrics
-in the exact same results/<out_exp>/<fold>/ format used by src/train.py.
-
-Usage (from the repository root, with .venv active):
-    python src/late_fusion.py --video-exp pretrained_r2plus1d18_112_aug --audio-exp audio_resnet18_pretrained --out-exp av_late_fusion_r2plus1d_audio
-"""
+"""Late fusion: average the class probabilities of a video and an audio experiment."""
 
 import argparse
 import json

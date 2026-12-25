@@ -1,14 +1,4 @@
-"""Evaluation analysis for CS 466: 8-class summary, 7-class (neutral+calm) analysis, and McNemar's test.
-
-Reads results/<exp>/<fold>/predictions.csv produced by src/train.py.
-
-Usage (from the repository root, with .venv active):
-    # Summarize one experiment (8-class + 7-class neutral+calm merged):
-    python src/eval_analysis.py --exp audio_cnn_scratch --scheme actor
-
-    # Compare two experiments with McNemar's test on the same 1,440 clips:
-    python src/eval_analysis.py --compare audio_cnn_scratch audio_resnet18_pretrained --scheme actor
-"""
+"""Summarize an experiment (8 and 7 classes) and compare two experiments with McNemar's test."""
 
 import argparse
 from pathlib import Path
@@ -72,7 +62,6 @@ def summarize_experiment(exp_name, scheme="actor", results_dir=REPO_ROOT / "resu
     df = load_experiment_predictions(exp_name, scheme=scheme, results_dir=results_dir)
     folds = [f"{scheme}_fold{k}" for k in range(1, 5)]
 
-    # Per-fold 8-class metrics
     fold_accs, fold_f1s = [], []
     for fold in folds:
         sub = df[df["fold"] == fold]
@@ -110,8 +99,8 @@ def mcnemar_test(exp_a, exp_b, scheme="actor", results_dir=REPO_ROOT / "results"
     correct_b = merged["pred_b"] == merged["true_b"]
 
     both_right = int((correct_a & correct_b).sum())
-    a_only = int((correct_a & ~correct_b).sum())   # b
-    b_only = int((~correct_a & correct_b).sum())   # c
+    a_only = int((correct_a & ~correct_b).sum())
+    b_only = int((~correct_a & correct_b).sum())
     both_wrong = int((~correct_a & ~correct_b).sum())
 
     n_discordant = a_only + b_only
